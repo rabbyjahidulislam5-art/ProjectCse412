@@ -1,0 +1,49 @@
+# ── Render Blueprint for Smart Campus Backend ─────────────────
+# Docs: https://render.com/docs/blueprint-spec
+# This file lets Render auto-provision the backend web service.
+# The PostgreSQL DB + Redis are external (Neon + Upstash).
+
+services:
+  - type: web
+    name: smart-campus-backend
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        sync: false   # Set manually in Render dashboard → your Neon connection string
+      - key: REDIS_URL
+        sync: false   # Set manually → your Upstash Redis URL (rediss://...)
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: OTP_HMAC_SECRET
+        generateValue: true
+      - key: QR_HMAC_SECRET
+        generateValue: true
+      - key: QR_SIGNING_SECRET
+        generateValue: true
+      - key: OTP_PEPPER
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false   # Set to your Vercel URL (e.g. https://smart-campus.vercel.app)
+      - key: EMAIL_USER
+        sync: false   # Your SMTP email
+      - key: EMAIL_PASS
+        sync: false   # Your SMTP app password
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: EMAIL_FROM
+        value: noreply@smartcampus.ewu.edu.bd
